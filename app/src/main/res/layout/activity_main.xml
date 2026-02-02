@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_autumn">
+
+    <!-- Falling leaves behind all fragments -->
+    <FrameLayout
+        android:id="@+id/leafContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
+    <!-- Main ViewFlipper -->
+    <ViewFlipper
+        android:id="@+id/viewFlipper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- HOME PAGE -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- Title -->
+            <TextView
+                android:id="@+id/autumnTitle"
+                android:layout_width="342dp"
+                android:layout_height="101dp"
+                android:layout_marginTop="52dp"
+                android:background="@drawable/dialog_background"
+                android:fontFamily="@font/home_video"
+                android:gravity="center"
+                android:text="@string/autumn_nfragment"
+                android:textColor="#FFFFFF"
+                android:textSize="38sp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <!-- Floating dog/cat quotes -->
+            <ViewFlipper
+                android:id="@+id/quoteFlipper"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:autoStart="true"
+                android:flipInterval="3000"
+                app:layout_constraintTop_toBottomOf="@id/autumnTitle"
+                app:layout_constraintBottom_toTopOf="@id/buttonLayout">
+
+                <!-- Quote 1 -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="16dp">
+                    <TextView
+                        android:id="@+id/quoteText1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/dialog_background"
+                        android:fontFamily="@font/home_video"
+                        android:gravity="center"
+                        android:padding="20dp"
+                        android:text="@string/quote_1"
+                        android:textColor="#FFFFFF"/>
+                    <ImageView
+                        android:id="@+id/quoteDog"
+                        android:layout_width="66dp"
+                        android:layout_height="56dp"
+                        android:layout_alignParentStart="true"
+                        android:layout_alignParentBottom="true"
+                        android:src="@drawable/pet_dog"/>
+                </RelativeLayout>
+
+                <!-- Quote 2 -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="16dp">
+                    <TextView
+                        android:id="@+id/quoteText2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/dialog_background"
+                        android:fontFamily="@font/home_video"
+                        android:gravity="center"
+                        android:padding="20dp"
+                        android:text="@string/quote_2"
+                        android:textColor="#FFFFFF"/>
+                    <ImageView
+                        android:id="@+id/quoteCat"
+                        android:layout_width="65dp"
+                        android:layout_height="65dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_alignParentBottom="true"
+                        android:rotationY="180"
+                        android:src="@drawable/pet_cat"/>
+                </RelativeLayout>
+            </ViewFlipper>
+
+            <!-- Buttons -->
+            <LinearLayout
+                android:id="@+id/buttonLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:layout_marginBottom="92dp"
+                app:layout_constraintBottom_toBottomOf="parent">
+                <Button
+                    android:id="@+id/btnChoice1"
+                    android:layout_width="match_parent"
+                    android:layout_height="65dp"
+                    android:text="@string/choice_1"
+                    android:backgroundTint="#7B2CBF"
+                    android:fontFamily="@font/home_video"/>
+                <Button
+                    android:id="@+id/btnChoice2"
+                    android:layout_width="match_parent"
+                    android:layout_height="65dp"
+                    android:text="@string/choice_2"
+                    android:backgroundTint="#7B2CBF"
+                    android:fontFamily="@font/home_video"/>
+                <Button
+                    android:id="@+id/btnChoice3"
+                    android:layout_width="match_parent"
+                    android:layout_height="65dp"
+                    android:text="@string/choice_3"
+                    android:backgroundTint="#7B2CBF"
+                    android:fontFamily="@font/home_video"/>
+            </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- Include your 7 fragment layouts -->
+        <include layout="@layout/fragment_shift_view"/>
+        <include layout="@layout/fragment_shift_view_2"/>
+        <include layout="@layout/fragment_shift_view_3"/>
+        <include layout="@layout/fragment_shift_view_4"/>
+        <include layout="@layout/fragment_shift_view_5"/>
+        <include layout="@layout/fragment_shift_view_6"/>
+        <include layout="@layout/fragment_shift_view_restored"/>
+
+    </ViewFlipper>
+</androidx.constraintlayout.widget.ConstraintLayout>
