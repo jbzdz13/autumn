@@ -21,13 +21,4 @@
         </shape>
     </item>
 
-    <!-- Leaf icon (CENTERED) -->
-    <item
-        android:gravity="center_horizontal"
-        android:top="24dp">
-        <bitmap
-            android:src="@drawable/leaficon"
-            android:gravity="center"/>
-    </item>
-
 </layer-list>

@@ -3,17 +3,22 @@ package com.example.autumn;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Display;
 import android.view.View;
-import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
 import android.graphics.Point;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.ViewFlipper;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
@@ -22,6 +27,10 @@ public class MainActivity extends AppCompatActivity {
     private FrameLayout leafContainer;
     private final Random random = new Random();
     private int screenWidth, screenHeight;
+
+    private View quoteContainer1, quoteContainer2, buttonLayout;
+    private TextView quoteText1, quoteText2;
+    private final List<ImageView> activeLeaves = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +46,12 @@ public class MainActivity extends AppCompatActivity {
 
         viewFlipper = findViewById(R.id.viewFlipper);
         leafContainer = findViewById(R.id.leafContainer);
+
+        quoteContainer1 = findViewById(R.id.quoteContainer1);
+        quoteContainer2 = findViewById(R.id.quoteContainer2);
+        buttonLayout = findViewById(R.id.buttonLayout);
+        quoteText1 = findViewById(R.id.quoteText1);
+        quoteText2 = findViewById(R.id.quoteText2);
 
         // Spawn multiple leaves
         for (int i = 0; i < 15; i++) {
@@ -59,14 +74,53 @@ public class MainActivity extends AppCompatActivity {
         btn2.setOnClickListener(goToFirstFragment);
         btn3.setOnClickListener(goToFirstFragment);
 
-        // Setup first fragment if already displayed
-        setupFragmentTap(viewFlipper.getCurrentView());
+        // Start messaging transition
+        startMessagingSequence();
     }
 
-    /** Floating animation for an ImageView */
+    private void startMessagingSequence() {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (quoteContainer1 != null) {
+                quoteContainer1.setVisibility(View.VISIBLE);
+                typeText(quoteText1, getString(R.string.quote_1), () -> {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        if (quoteContainer2 != null) {
+                            quoteContainer2.setVisibility(View.VISIBLE);
+                            typeText(quoteText2, getString(R.string.quote_2), () -> {
+                                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                                    if (buttonLayout != null) {
+                                        buttonLayout.setVisibility(View.VISIBLE);
+                                    }
+                                }, 500);
+                            });
+                        }
+                    }, 800);
+                });
+            }
+        }, 500);
+    }
+
+    private void typeText(TextView textView, String fullText, Runnable onFinish) {
+        if (textView == null) return;
+        final int[] index = {0};
+        Handler handler = new Handler(Looper.getMainLooper());
+        Runnable typingRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (index[0] <= fullText.length()) {
+                    textView.setText(fullText.substring(0, index[0]));
+                    index[0]++;
+                    handler.postDelayed(this, 50);
+                } else {
+                    if (onFinish != null) onFinish.run();
+                }
+            }
+        };
+        handler.post(typingRunnable);
+    }
+
     private void startFloating(ImageView image, int delayMs) {
         if (image == null) return;
-
         image.postDelayed(() -> {
             ObjectAnimator floatAnim = ObjectAnimator.ofFloat(image, "translationY", 0f, -20f);
             floatAnim.setDuration(1000);
@@ -76,29 +130,25 @@ public class MainActivity extends AppCompatActivity {
         }, delayMs);
     }
 
-    /** Spawn a leaf falling in a wavy/diagonal path */
     private void spawnLeaf() {
         ImageView leaf = new ImageView(this);
         leaf.setImageResource(R.drawable.leaf);
-
-        int size = random.nextInt(50) + 30; // leaf size 30-80px
+        int size = random.nextInt(50) + 30;
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size);
         params.leftMargin = random.nextInt(screenWidth);
         leaf.setLayoutParams(params);
-
         leaf.setRotation(random.nextInt(360));
         leafContainer.addView(leaf);
+        activeLeaves.add(leaf);
 
-        // Falling down Y
-        int duration = random.nextInt(4000) + 4000; // 4-8 seconds
+        int duration = random.nextInt(4000) + 4000;
         ObjectAnimator fall = ObjectAnimator.ofFloat(leaf, "translationY", -100, screenHeight + 100);
         fall.setDuration(duration);
         fall.setRepeatCount(ValueAnimator.INFINITE);
         fall.setRepeatMode(ValueAnimator.RESTART);
         fall.start();
 
-        // Wavy horizontal X movement
-        int amplitude = random.nextInt(100) + 50; // horizontal range
+        int amplitude = random.nextInt(100) + 50;
         ObjectAnimator wave = ObjectAnimator.ofFloat(leaf, "translationX",
                 leaf.getX(), leaf.getX() + (random.nextBoolean() ? amplitude : -amplitude),
                 leaf.getX(), leaf.getX() - (random.nextBoolean() ? amplitude : -amplitude));
@@ -107,52 +157,63 @@ public class MainActivity extends AppCompatActivity {
         wave.setRepeatMode(ValueAnimator.REVERSE);
         wave.start();
 
-        // Slow rotation
         ObjectAnimator rotate = ObjectAnimator.ofFloat(leaf, "rotation", leaf.getRotation(), leaf.getRotation() + 360f);
         rotate.setDuration(duration * 2);
         rotate.setRepeatCount(ValueAnimator.INFINITE);
         rotate.start();
     }
 
-    /** Setup tap listener on center image in fragment */
     private void setupFragmentTap(View fragmentView) {
         if (fragmentView == null) return;
-
         ImageView frameImage = fragmentView.findViewById(R.id.frameImage);
         if (frameImage != null) {
-            startFloating(frameImage, 0);
             frameImage.setOnClickListener(v -> onCenterImageTapped(frameImage));
+        }
+        TextView tvCounter = fragmentView.findViewById(R.id.tvCounter);
+        if (tvCounter != null) {
+            String fullText = tvCounter.getText().toString();
+            tvCounter.setText("");
+            new Handler(Looper.getMainLooper()).postDelayed(() -> typeText(tvCounter, fullText, null), 300);
         }
     }
 
-    /** Called when user taps the center image */
-    private void onCenterImageTapped(ImageView image){
-        if(image==null) return;
-
-        // Rotate image 180 degrees flat (not flip)
-        image.animate().rotationBy(180f).setDuration(800).start();
-
-        // Blink animation
-        image.animate()
-                .alpha(0f)
-                .setDuration(300)
-                .withEndAction(() -> image.animate().alpha(1f).setDuration(300).start())
-                .start();
-
-        // Shift to next fragment after short delay
-        image.postDelayed(this::shiftToNextFragment, 500);
+    private void setupRestoredAnimation(View restoredView) {
+        if (restoredView == null) return;
+        ImageView leaf = restoredView.findViewById(R.id.leafIcon);
+        if (leaf != null) {
+            float scale = getResources().getDisplayMetrics().density;
+            leaf.setCameraDistance(8000 * scale);
+            ObjectAnimator animator = ObjectAnimator.ofFloat(leaf, "rotationY", 0f, 360f);
+            animator.setDuration(3000);
+            animator.setInterpolator(new LinearInterpolator());
+            animator.setRepeatCount(ObjectAnimator.INFINITE);
+            animator.start();
+        }
     }
 
+    private void onCenterImageTapped(ImageView image){
+        if(image==null) return;
+        int currentIndex = viewFlipper.getDisplayedChild();
+        if (currentIndex == 1 || currentIndex >= 6) {
+            shiftToNextFragment();
+        } else {
+            image.animate().rotationBy(90f).setDuration(400).start();
+            image.postDelayed(this::shiftToNextFragment, 500);
+        }
+    }
 
-    /** Shift to next fragment (stops at last fragment) */
     private void shiftToNextFragment() {
         int lastIndex = viewFlipper.getChildCount() - 1;
         int currentIndex = viewFlipper.getDisplayedChild();
 
         if (currentIndex < lastIndex) {
             viewFlipper.showNext();
-            setupFragmentTap(viewFlipper.getCurrentView());
+            View currentView = viewFlipper.getCurrentView();
+            if (viewFlipper.getDisplayedChild() == lastIndex) {
+                setupRestoredAnimation(currentView);
+            } else {
+                setupFragmentTap(currentView);
+            }
         }
-        // Last fragment → do nothing
     }
 }
